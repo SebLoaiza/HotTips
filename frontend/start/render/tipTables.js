@@ -10,7 +10,7 @@ export function renderTipTables(mealBlocks) {
     output.innerHTML = "";
 
     const meals = [
-        "Breakfast",
+        
         "Lunch",
         "Dinner"
     ];

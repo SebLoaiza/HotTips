@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Toast Inputs</title>
+
+    <link
+        rel="stylesheet"
+        href="./style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<header class="app-header">
+
+    <img
+        src="logo.png"
+        class="logo"
+        alt="HotTips"
+    >
+
+
+    <div class="header-text">
+
+        <h1>
+            HotTips
+        </h1>
+
+        <p>
+            Toast Inputs
+        </p>
+
+    </div>
+
+</header>
+
+
+
+<main>
+
+
+    <!-- =================================================
+         TOAST INPUTS
+    ================================================== -->
+
+    <section class="panel process-panel">
+
+
+        <h2>
+            Toast Inputs
+        </h2>
+
+
+        <p class="page-description">
+
+            Upload your shift, order, and payment CSV files
+            to automatically calculate employee tips,
+            cash payments, and daily tip distribution.
+
+        </p>
+
+
+
+        <div class="process-flow">
+
+
+            <!-- SHIFT -->
+
+            <div
+                class="upload-card process-step"
+                id="shiftCard"
+            >
+
+                <label for="shiftCsv">
+
+                    TimeEntries CSV
+
+                </label>
+
+
+                <input
+                    id="shiftCsv"
+                    type="file"
+                    accept=".csv"
+                >
+
+            </div>
+
+
+
+            <div class="flow-arrow">
+                →
+            </div>
+
+
+
+            <!-- ORDERS -->
+
+            <div
+                class="upload-card process-step"
+                id="orderCard"
+            >
+
+                <label for="orderCsv">
+
+                    OrderDetails CSV
+
+                </label>
+
+
+                <input
+                    id="orderCsv"
+                    type="file"
+                    accept=".csv"
+                >
+
+            </div>
+
+
+
+            <div class="flow-arrow">
+                →
+            </div>
+
+
+
+            <!-- PAYMENTS -->
+
+            <div
+                class="upload-card process-step"
+                id="paymentCard"
+            >
+
+                <label for="paymentCsv">
+
+                    PaymentDetails CSV
+
+                </label>
+
+
+                <input
+                    id="paymentCsv"
+                    type="file"
+                    accept=".csv"
+                >
+
+            </div>
+
+
+
+            <div class="flow-arrow">
+                →
+            </div>
+
+
+
+            <!-- BUTTONS -->
+
+            <div class="continue-step">
+
+
+                <button
+                    id="backButton"
+                    class="back-button"
+                >
+
+                    ← Back
+
+                </button>
+
+
+                <button
+                    id="nextPage"
+                    disabled
+                >
+
+                    Continue →
+
+                </button>
+
+
+                <button
+                    id="resetProcess"
+                    class="danger-button reset-button"
+                >
+
+                    Reset
+
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         RESULTS
+    ================================================== -->
+
+    <section class="panel results-panel">
+
+
+        <!-- =================================================
+             CARD TIPS
+        ================================================== -->
+
+        <div class="report-column">
+
+
+            <div class="report-header">
+
+
+                <div>
+
+                    <h3>
+                        Credit Card Tips
+                    </h3>
+
+
+                    <p class="report-description">
+
+                        Tips and gratuity earned by employee
+                        and meal block.
+
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="overallTotals"
+                    class="report-total"
+                >
+
+                    <!-- Total Card Tips renders here -->
+
+                </div>
+
+
+            </div>
+
+
+
+            <div id="cardSalesTables">
+
+                <!-- Card tip tables render here -->
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             CASH COLLECTION
+        ================================================== -->
+
+        <div class="report-column">
+
+
+            <div class="report-header">
+
+
+                <div>
+
+                    <h3>
+                        Cash Payments
+                    </h3>
+
+
+                    <p class="report-description">
+
+                        Cash sales collected by employee
+                        and meal block.
+
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="overallCashSales"
+                    class="report-total"
+                >
+
+                    <!-- Total Cash Sales renders here -->
+
+                </div>
+
+
+            </div>
+
+
+
+            <div id="cashCollectedTables">
+
+                <!-- Cash tables render here -->
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         DEBUG
+    ================================================== -->
+
+    <section class="debug-panel">
+
+
+        <button id="debugObjects">
+
+            Debug Objects
+
+        </button>
+
+
+        <pre id="debugOutput"></pre>
+
+
+    </section>
+
+
+</main>
+
+
+
+<footer>
+
+    HotTips • Toast Inputs
+
+</footer>
+
+
+
+<script
+    src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"
+></script>
+
+
+<script
+    type="module"
+    src="./app.js"
+></script>
+
+
+</body>
+
+</html>

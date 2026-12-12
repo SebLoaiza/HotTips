@@ -8,7 +8,7 @@ export function renderCashCollectedTables(mealBlocks) {
 
     output.innerHTML = "";
 
-    const meals = ["Breakfast", "Lunch", "Dinner"];
+    const meals = ["Lunch", "Dinner"];
 
     for (const meal of meals) {
 

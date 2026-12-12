@@ -1,14 +1,9 @@
 export const MEALS = [
 
-    {
-        meal: "Breakfast",
-        start: 330,
-        end: 690
-    },
 
     {
         meal: "Lunch",
-        start: 691,
+        start: 330,
         end: 1050
     },
 

@@ -16,23 +16,29 @@ export function calculateParticipationTotals(mealBlocks) {
 
                 employee.order_sales += order.amount;
 
-
                 employee.card_sales +=
                     order.card_payment;
-
 
                 employee.cash_sales +=
                     order.cash_payment;
 
 
+                // Calculate card tips using individual payments.
+                // Only payments with Type = Credit count.
+                for (const payment of (order.payments || [])) {
 
-                // Only count tips/gratuity that were paid by card.
-                // Cash gratuity is handled through the cash drop.
-                if (order.card_payment > 0) {
+                    const type =
+                        String(payment.type || "")
+                            .trim()
+                            .toUpperCase();
 
-                    employee.card_tips +=
-                        (order.tip || 0) +
-                        (order.gratuity || 0);
+                    if (type === "CREDIT") {
+
+                        employee.card_tips +=
+                            (payment.tip || 0) +
+                            (payment.gratuity || 0);
+
+                    }
 
                 }
 

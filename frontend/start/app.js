@@ -982,6 +982,13 @@ async function rebuildMealBlocks() {
 
 
     // ---------------------------------------------
+    // INDEPENDENT CARD TIP CHECK
+    // ---------------------------------------------
+
+    debugPaymentCardTips();
+
+
+    // ---------------------------------------------
     // SAVE
     // ---------------------------------------------
 
@@ -1844,6 +1851,105 @@ function renderOverallCashSales() {
 
 
 // =================================================
+// INDEPENDENT CARD TIP TOTAL
+// =================================================
+
+function debugPaymentCardTips() {
+
+    let totalTips = 0;
+
+    let totalGratuity = 0;
+
+    let creditPaymentCount = 0;
+
+
+    for (
+        const payment
+        of currentPayments
+    ) {
+
+        const type =
+            String(
+                payment.type || ""
+            )
+                .trim()
+                .toUpperCase();
+
+
+        if (
+            type === "CREDIT"
+        ) {
+
+            totalTips +=
+                Number(
+                    payment.tip
+                ) || 0;
+
+
+            totalGratuity +=
+                Number(
+                    payment.gratuity
+                ) || 0;
+
+
+            creditPaymentCount++;
+
+        }
+
+    }
+
+
+    const total =
+        totalTips + totalGratuity;
+
+
+    console.log(
+        "===================================="
+    );
+
+
+    console.log(
+        "INDEPENDENT PAYMENT CARD TIP TOTAL"
+    );
+
+
+    console.log(
+        "===================================="
+    );
+
+
+    console.log(
+        "Credit Payments:",
+        creditPaymentCount
+    );
+
+
+    console.log(
+        "Tips:",
+        money(totalTips)
+    );
+
+
+    console.log(
+        "Gratuity:",
+        money(totalGratuity)
+    );
+
+
+    console.log(
+        "TOTAL CARD TIPS:",
+        money(total)
+    );
+
+
+    console.log(
+        "===================================="
+    );
+
+}
+
+
+// =================================================
 // START APPLICATION
 // =================================================
 
@@ -1895,7 +2001,7 @@ async function start() {
     catch (error) {
 
         console.error(
-            "Could not initialize Start page:",
+            "Could not initialize the Start page:",
             error
         );
 
