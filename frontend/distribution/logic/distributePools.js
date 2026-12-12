@@ -233,7 +233,7 @@ function distributePool(
     // =========================
     //
     // Must:
-    // - Work at least 90 mins
+    // - Work at least 15 mins
     // - Have points above 0
     //
 
@@ -252,7 +252,7 @@ function distributePool(
 
 
                 return (
-                    worked >= 90
+                    worked >= 15
                     &&
                     points > 0
                 );
