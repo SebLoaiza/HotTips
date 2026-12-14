@@ -75,20 +75,13 @@
 
         <div class="process-flow">
 
-
             <!-- SHIFT -->
 
-            <div
-                class="upload-card process-step"
-                id="shiftCard"
-            >
+            <div class="upload-card process-step" id="shiftCard">
 
                 <label for="shiftCsv">
-
                     TimeEntries CSV
-
                 </label>
-
 
                 <input
                     id="shiftCsv"
@@ -98,57 +91,17 @@
 
             </div>
 
-
-
             <div class="flow-arrow">
                 →
             </div>
-
-
-
-            <!-- ORDERS -->
-
-            <div
-                class="upload-card process-step"
-                id="orderCard"
-            >
-
-                <label for="orderCsv">
-
-                    OrderDetails CSV
-
-                </label>
-
-
-                <input
-                    id="orderCsv"
-                    type="file"
-                    accept=".csv"
-                >
-
-            </div>
-
-
-
-            <div class="flow-arrow">
-                →
-            </div>
-
-
 
             <!-- PAYMENTS -->
 
-            <div
-                class="upload-card process-step"
-                id="paymentCard"
-            >
+            <div class="upload-card process-step" id="paymentCard">
 
                 <label for="paymentCsv">
-
                     PaymentDetails CSV
-
                 </label>
-
 
                 <input
                     id="paymentCsv"
@@ -158,56 +111,57 @@
 
             </div>
 
-
-
             <div class="flow-arrow">
                 →
             </div>
-
-
 
             <!-- BUTTONS -->
 
             <div class="continue-step">
 
-
-                <button
-                    id="backButton"
-                    class="back-button"
-                >
-
+                <button id="backButton" class="back-button">
                     ← Back
-
                 </button>
 
-
-                <button
-                    id="nextPage"
-                    disabled
-                >
-
+                <button id="nextPage" disabled>
                     Continue →
-
                 </button>
 
-
-                <button
-                    id="resetProcess"
-                    class="danger-button reset-button"
-                >
-
+                <button id="resetProcess" class="danger-button reset-button">
                     Reset
-
                 </button>
-
 
             </div>
-
 
         </div>
 
 
+
     </section>
+
+
+
+
+
+<section id="paymentVerification">
+    <h2>Payment Verification</h2>
+
+    <div id="verificationStatus">Waiting for CSV files...</div>
+
+    <div id="verificationSummary"></div>
+
+    <div id="verificationChecks"></div>
+
+    <details>
+        <summary>Payment discrepancies</summary>
+        <pre id="verificationDetails">No verification performed yet.</pre>
+    </details>
+
+    <details>
+        <summary>Financial total comparison</summary>
+        <pre id="verificationTotals"></pre>
+    </details>
+</section>
 
 
 

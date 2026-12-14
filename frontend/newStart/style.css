@@ -847,3 +847,66 @@ footer {
     }
 
 }
+
+#paymentVerification {
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid #444;
+    border-radius: 8px;
+}
+
+#verificationStatus {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.verification-pass {
+    color: #22a06b;
+}
+
+.verification-fail {
+    color: #dc5555;
+}
+
+.verification-pending {
+    color: #999;
+}
+
+#verificationSummary {
+    margin: 12px 0;
+    line-height: 1.8;
+}
+
+#verificationChecks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.verification-check {
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 6px;
+}
+
+.verification-check.pass {
+    border-left: 4px solid #22a06b;
+}
+
+.verification-check.fail {
+    border-left: 4px solid #dc5555;
+}
+
+#paymentVerification details {
+    margin-top: 16px;
+}
+
+#paymentVerification pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    max-height: 350px;
+    overflow-y: auto;
+}

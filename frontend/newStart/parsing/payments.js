@@ -1,84 +1,152 @@
 
 import { readCsv } from "./csv.js";
 
-export async function parsePayments(file) {
+// Convert dollar amounts to integer cents.
+function toCents(value) {
+    const amount = Number(value);
 
-    if (!file) {
-        console.log("PAYMENT CSV: No file selected.");
-        return [];
+    if (!Number.isFinite(amount)) {
+        return 0;
     }
 
-    // Read the payment CSV
+    return Math.round(amount * 100);
+}
+
+// Convert a CSV date/time into a JavaScript Date.
+function parseDateTime(value) {
+    if (!value) return null;
+
+    const match = value.trim().match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+    );
+
+    if (!match) return null;
+
+    const [, month, day, rawYear, rawHour, rawMinute, period] = match;
+
+    let year = Number(rawYear);
+
+    if (year < 100) {
+        year += 2000;
+    }
+
+    let hour = Number(rawHour);
+    const minute = Number(rawMinute);
+
+    if (period.toUpperCase() === "AM" && hour === 12) {
+        hour = 0;
+    } else if (period.toUpperCase() === "PM" && hour !== 12) {
+        hour += 12;
+    }
+
+    return new Date(
+        year,
+        Number(month) - 1,
+        Number(day),
+        hour,
+        minute
+    );
+}
+
+// Convert a date into YYYY-MM-DD using local time.
+function getDayKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+export async function parsePayments(file) {
+    if (!file) {
+        console.log("PAYMENT CSV: No file selected.");
+        return {
+            orders: [],
+            rawRows: []
+        };
+    }
+
     const rows = await readCsv(file);
-
-    console.log("========== RAW PAYMENT ROWS ==========");
-    console.log("Total payment rows:", rows.length);
-
-    // Store orders by their Order Id
     const orderGroups = new Map();
 
-    rows.forEach(payment => {
+    rows.forEach(row => {
+        const orderId = row["Order Id"]?.trim();
 
-        const orderId = payment["Order Id"]?.trim();
-
-        // Skip rows without an Order Id
         if (!orderId) return;
 
-        // Create an order if it does not already exist
+        const orderDate = parseDateTime(row["Order Date"]);
+
         if (!orderGroups.has(orderId)) {
             orderGroups.set(orderId, {
                 order_id: orderId,
-                server: payment["Server"]?.trim() || "",
-                payments: []
+                order_number: row["Order #"]?.trim() || "",
+                order_day: orderDate ? getDayKey(orderDate) : "",
+                order_time_min: orderDate
+                    ? orderDate.getHours() * 60 + orderDate.getMinutes()
+                    : null,
+                order_timestamp: orderDate
+                    ? orderDate.toISOString()
+                    : "",
+                server: row["Server"]?.trim() || "",
+                service: row["Service"]?.trim() || "",
+                amount: null,
+                tip: 0,
+                gratuity: 0,
+                payments: [],
+                cash_payment: 0,
+                card_payment: 0,
+                other_payment: 0,
+                source: row["Source"]?.trim() || ""
             });
         }
 
-        // Attach only the payment information we need
         const order = orderGroups.get(orderId);
 
-        order.payments.push({
-            payment_id: payment["Payment Id"],
-            type: payment["Type"],
-            amount: Number(payment["Amount"]) || 0,
-            tip: Number(payment["Tip"]) || 0,
-            gratuity: Number(payment["Gratuity"]) || 0,
-            status: payment["Status"]
-        });
+        const type = row["Type"]?.trim() || "";
+        const status = row["Status"]?.trim() || "";
+
+        const payment = {
+            payment_id: row["Payment Id"]?.trim() || "",
+            order_id: orderId,
+            order_number: row["Order #"]?.trim() || "",
+            server: row["Server"]?.trim() || "",
+            type,
+            amount: toCents(row["Amount"]),
+            amount_tendered: toCents(row["Amount Tendered"]),
+            tip: toCents(row["Tip"]),
+            gratuity: toCents(row["Gratuity"]),
+            payments: [],
+            status
+        };
+
+        order.payments.push(payment);
+
+        // Only captured payments contribute to order totals.
+        if (status.trim().toUpperCase() === "CAPTURED") {
+            order.tip += payment.tip;
+            order.gratuity += payment.gratuity;
+
+            const normalizedType = type.trim().toUpperCase();
+
+            if (normalizedType === "CASH") {
+                order.cash_payment += payment.amount;
+            } else if (normalizedType === "CREDIT") {
+                order.card_payment += payment.amount;
+            } else {
+                order.other_payment += payment.amount;
+            }
+        }
     });
 
-    // Convert the Map into an array
     const orders = Array.from(orderGroups.values());
 
-    console.log("========== GROUPED PAYMENT ORDERS ==========");
+    console.log("========== RECONSTRUCTED ORDERS ==========");
+    console.log("CSV rows:", rows.length);
     console.log("Unique orders:", orders.length);
+    console.log(orders);
 
-    // Calculate payment totals
-    let totalCardTips = 0;
-    let totalCashSales = 0;
-
-    orders.forEach(order => {
-        order.payments.forEach(payment => {
-
-            // Ignore payments that were not captured
-            if (payment.status !== "CAPTURED") return;
-
-            // Card tips + gratuity
-            if (payment.type === "Credit") {
-                totalCardTips += payment.tip + payment.gratuity;
-            }
-
-            // Cash sales
-            if (payment.type === "Cash") {
-                totalCashSales += payment.amount;
-            }
-        });
-    });
-
-    console.log("========== PAYMENT TOTALS ==========");
-    console.log("TOTAL CARD TIPS + GRATUITY:", `$${totalCardTips.toFixed(2)}`);
-    console.log("TOTAL CASH SALES:", `$${totalCashSales.toFixed(2)}`);
-
-    console.log("GROUPED ORDERS:", orders);
-
-    return orders;
+    return {
+        orders,
+        rawRows: rows
+    };
 }

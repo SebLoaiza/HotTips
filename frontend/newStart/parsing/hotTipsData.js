@@ -1,0 +1,212 @@
+
+import { createMealBlocks } from "./mealBlocks.js";
+
+// Normalize names so employee and server names can be compared
+function normalizeName(name) {
+    if (!name) return "";
+
+    let cleaned = name.trim().replace(/\s+/g, " ");
+
+    // Convert "Last, First" into "First Last"
+    if (cleaned.includes(",")) {
+        const parts = cleaned.split(",");
+
+        if (parts.length === 2) {
+            cleaned = `${parts[1].trim()} ${parts[0].trim()}`;
+        }
+    }
+
+    return cleaned.toUpperCase();
+}
+
+// Create the final HotTips data structure
+export function createHotTipsData() {
+    return {
+        mealBlocks: []
+    };
+}
+
+// Build meal blocks from parsed shifts
+export function buildHotTipsMealBlocks(hotTipsData, shifts) {
+    hotTipsData.mealBlocks = createMealBlocks(shifts);
+    return hotTipsData;
+}
+
+// Reset employee totals before attaching orders
+function resetEmployeeTotals(employee) {
+    employee.orders = [];
+
+    employee.card_sales = 0;
+    employee.card_tips = 0;
+
+    employee.cash_sales = 0;
+    employee.cash_drop = 0;
+    employee.cash_tips = 0;
+
+    employee.order_sales = 0;
+    employee.cash_available = 0;
+}
+
+// Attach reconstructed orders to their employees or meal blocks
+export function attachOrdersToEmployees(hotTipsData, orders) {
+
+    // Reset existing orders and calculated totals
+    hotTipsData.mealBlocks.forEach(block => {
+        block.orders = [];
+
+        block.employees.forEach(resetEmployeeTotals);
+    });
+
+    let attachedEmployeeOrders = 0;
+    let attachedOnlineOrders = 0;
+    let unmatchedOrders = 0;
+
+    orders.forEach(order => {
+
+        const orderDay = order.order_day;
+        const orderMeal = order.service?.trim().toLowerCase();
+        const serverName = normalizeName(order.server);
+
+        // Find the matching date and meal block
+        const mealBlock = hotTipsData.mealBlocks.find(block =>
+            block.day_key === orderDay &&
+            block.meal.toLowerCase() === orderMeal
+        );
+
+        if (!mealBlock) {
+            unmatchedOrders++;
+            console.warn("No matching meal block for order:", order);
+            return;
+        }
+
+        // Online orders belong in mealBlock.orders
+        const isOnlineOrder =
+            order.source?.trim().toUpperCase() === "ONLINE" ||
+            serverName === "DEFAULT ONLINE ORDERING";
+
+        if (isOnlineOrder) {
+            mealBlock.orders.push(order);
+            attachedOnlineOrders++;
+            return;
+        }
+
+        // Find the employee who served the order
+        const employee = mealBlock.employees.find(employee =>
+            normalizeName(employee.normalized_name) === serverName
+        );
+
+        if (!employee) {
+            unmatchedOrders++;
+            console.warn("No matching employee for order:", order);
+            return;
+        }
+
+        // Attach the complete reconstructed order
+        employee.orders.push(order);
+        attachedEmployeeOrders++;
+
+        // Calculate employee totals from captured payments
+        const payments = Array.isArray(order.payments)
+            ? order.payments
+            : [];
+
+        payments.forEach(payment => {
+
+            if (payment.status?.trim().toUpperCase() !== "CAPTURED") {
+                return;
+            }
+
+            const type = payment.type?.trim().toUpperCase();
+
+            const amount = Number(payment.amount) || 0;
+            const tip = Number(payment.tip) || 0;
+
+            if (type === "CREDIT") {
+                employee.card_sales += amount;
+                employee.card_tips += tip;
+            }
+
+            if (type === "CASH") {
+                employee.cash_sales += amount;
+                employee.cash_tips += tip;
+            }
+        });
+
+        // Add order-level sales when the amount is available
+        if (
+            order.amount !== null &&
+            order.amount !== undefined &&
+            Number.isFinite(Number(order.amount))
+        ) {
+            employee.order_sales += Number(order.amount);
+        }
+    });
+
+    console.log("========== ORDER ATTACHMENT ==========");
+    console.log("Total orders:", orders.length);
+    console.log("Employee orders attached:", attachedEmployeeOrders);
+    console.log("Online orders attached:", attachedOnlineOrders);
+    console.log("Unmatched orders:", unmatchedOrders);
+
+    console.log("========== ONLINE ORDER TOTALS ==========");
+
+    hotTipsData.mealBlocks.forEach(block => {
+
+        // Total captured online credit card tips + gratuities (in cents).
+        block.online_total = block.orders.reduce(
+            (total, order) => {
+
+                const payments = Array.isArray(order.payments)
+                    ? order.payments
+                    : [];
+
+                const onlineCardTips = payments.reduce(
+                    (paymentTotal, payment) => {
+
+                        if (
+                            payment.status?.trim().toUpperCase() !== "CAPTURED" ||
+                            payment.type?.trim().toUpperCase() !== "CREDIT"
+                        ) {
+                            return paymentTotal;
+                        }
+
+                        return paymentTotal
+                            + (Number(payment.tip) || 0)
+                            + (Number(payment.gratuity) || 0);
+                    },
+                    0
+                );
+
+                return total + onlineCardTips;
+            },
+            0
+        );
+
+        console.log(block.date, block.meal, {
+            online_orders: block.orders.length,
+            online_card_tips_and_gratuity: block.online_total
+        });
+    });
+
+    console.log("========== EMPLOYEE PAYMENT TOTALS ==========");
+
+    hotTipsData.mealBlocks.forEach(block => {
+        block.employees.forEach(employee => {
+            console.log(employee.name, {
+                orders: employee.orders.length,
+                card_sales: employee.card_sales,
+                card_tips: employee.card_tips,
+                cash_sales: employee.cash_sales,
+                cash_tips: employee.cash_tips,
+                order_sales: employee.order_sales
+            });
+        });
+    });
+
+    return hotTipsData;
+}
+
+// Return the final HotTips data
+export function getHotTipsData(hotTipsData) {
+    return hotTipsData;
+}

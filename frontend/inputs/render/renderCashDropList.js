@@ -1,3 +1,4 @@
+
 export function renderCashDropList(
     mealBlocks,
     refreshUI
@@ -25,14 +26,13 @@ export function renderCashDropList(
 
     const rows = [];
 
-
     // =================================================
     // BUILD ROW LIST
     // =================================================
 
     for (const block of mealBlocks) {
 
-        for (const employee of block.employees) {
+        for (const employee of block.employees || []) {
 
             // Hide BOH employees
             if (isBOH(employee.role)) {
@@ -48,28 +48,22 @@ export function renderCashDropList(
 
     }
 
-
     // =================================================
     // CONTROLS
     // =================================================
 
     const controls =
-        document.createElement(
-            "div"
-        );
+        document.createElement("div");
 
     controls.className =
         "cash-drop-controls";
-
 
     // =================================================
     // DOWNLOAD BUTTON
     // =================================================
 
     const downloadButton =
-        document.createElement(
-            "button"
-        );
+        document.createElement("button");
 
     downloadButton.type =
         "button";
@@ -80,27 +74,19 @@ export function renderCashDropList(
     downloadButton.textContent =
         "Save Cash Drops";
 
-
     downloadButton.addEventListener(
         "click",
         () => {
-
-            downloadCashDrops(
-                mealBlocks
-            );
-
+            downloadCashDrops(mealBlocks);
         }
     );
-
 
     // =================================================
     // UPLOAD BUTTON
     // =================================================
 
     const uploadButton =
-        document.createElement(
-            "button"
-        );
+        document.createElement("button");
 
     uploadButton.type =
         "button";
@@ -111,15 +97,12 @@ export function renderCashDropList(
     uploadButton.textContent =
         "Load Pre-Saved Cash Drops";
 
-
     // =================================================
     // FILE INPUT
     // =================================================
 
     const fileInput =
-        document.createElement(
-            "input"
-        );
+        document.createElement("input");
 
     fileInput.type =
         "file";
@@ -140,12 +123,9 @@ export function renderCashDropList(
     uploadButton.addEventListener(
         "click",
         () => {
-
             fileInput.click();
-
         }
     );
-
 
     // =================================================
     // FILE CHANGE
@@ -169,19 +149,14 @@ export function renderCashDropList(
                     mealBlocks
                 );
 
-
                 renderCashDropList(
                     mealBlocks,
                     refreshUI
                 );
 
-
                 if (refreshUI) {
-
                     refreshUI();
-
                 }
-
 
                 alert(
                     "Cash drops loaded successfully."
@@ -195,19 +170,16 @@ export function renderCashDropList(
                     error
                 );
 
-
                 alert(
                     "Could not load the cash drops file."
                 );
 
             }
 
-
             fileInput.value = "";
 
         }
     );
-
 
     // =================================================
     // ADD CONTROLS
@@ -225,20 +197,16 @@ export function renderCashDropList(
         fileInput
     );
 
-
     // =================================================
     // IMPORTANT:
     // Put controls ABOVE the totals.
     // =================================================
 
     if (controlsOutput) {
-
         controlsOutput.appendChild(
             controls
         );
-
     }
-
 
     // =================================================
     // CREATE TABLE
@@ -262,11 +230,9 @@ export function renderCashDropList(
 function isBOH(role) {
 
     const value =
-        String(
-            role || ""
-        )
-        .toLowerCase()
-        .trim();
+        String(role || "")
+            .toLowerCase()
+            .trim();
 
     return (
         value.includes("cook") ||
@@ -283,11 +249,8 @@ function isBOH(role) {
 if (!renderCashDropList.sortState) {
 
     renderCashDropList.sortState = {
-
         column: "date",
-
         direction: "asc"
-
     };
 
 }
@@ -304,28 +267,20 @@ function createTable(
 ) {
 
     const table =
-        document.createElement(
-            "table"
-        );
+        document.createElement("table");
 
     table.className =
         "cash-drop-table";
-
 
     // =================================================
     // MEAL ORDER
     // =================================================
 
     const mealOrder = {
-
         Breakfast: 0,
-
         Lunch: 1,
-
         Dinner: 2
-
     };
-
 
     // =================================================
     // SORT ROWS
@@ -337,17 +292,12 @@ function createTable(
     const sortedRows =
         [...rows];
 
-
     sortedRows.sort(
         (a, b) => {
 
             let comparison = 0;
 
-
-            if (
-                sortState.column ===
-                "date"
-            ) {
+            if (sortState.column === "date") {
 
                 const dateA =
                     new Date(
@@ -364,23 +314,17 @@ function createTable(
                 comparison =
                     dateA - dateB;
 
-
                 if (comparison === 0) {
 
                     comparison =
                         (
-                            mealOrder[
-                                a.block.meal
-                            ] ?? 99
+                            mealOrder[a.block.meal] ?? 99
                         ) -
                         (
-                            mealOrder[
-                                b.block.meal
-                            ] ?? 99
+                            mealOrder[b.block.meal] ?? 99
                         );
 
                 }
-
 
                 if (comparison === 0) {
 
@@ -397,31 +341,19 @@ function createTable(
 
             }
 
-
-            else if (
-                sortState.column ===
-                "meal"
-            ) {
+            else if (sortState.column === "meal") {
 
                 comparison =
                     (
-                        mealOrder[
-                            a.block.meal
-                        ] ?? 99
+                        mealOrder[a.block.meal] ?? 99
                     ) -
                     (
-                        mealOrder[
-                            b.block.meal
-                        ] ?? 99
+                        mealOrder[b.block.meal] ?? 99
                     );
 
             }
 
-
-            else if (
-                sortState.column ===
-                "employee"
-            ) {
+            else if (sortState.column === "employee") {
 
                 comparison =
                     String(
@@ -434,11 +366,7 @@ function createTable(
 
             }
 
-
-            else if (
-                sortState.column ===
-                "role"
-            ) {
+            else if (sortState.column === "role") {
 
                 comparison =
                     String(
@@ -451,133 +379,89 @@ function createTable(
 
             }
 
-
-            else if (
-                sortState.column ===
-                "cashDrop"
-            ) {
+            else if (sortState.column === "cashDrop") {
 
                 comparison =
                     (
-                        Number(
-                            a.employee.cash_drop
-                        ) || 0
+                        Number(a.employee.cash_drop) || 0
                     ) -
                     (
-                        Number(
-                            b.employee.cash_drop
-                        ) || 0
+                        Number(b.employee.cash_drop) || 0
                     );
 
             }
 
-
-            else if (
-                sortState.column ===
-                "cashSales"
-            ) {
+            else if (sortState.column === "cashSales") {
 
                 comparison =
                     (
-                        Number(
-                            a.employee.cash_sales
-                        ) || 0
+                        Number(a.employee.cash_sales) || 0
                     ) -
                     (
-                        Number(
-                            b.employee.cash_sales
-                        ) || 0
+                        Number(b.employee.cash_sales) || 0
                     );
 
             }
-
 
             return (
-                sortState.direction ===
-                "asc"
-
+                sortState.direction === "asc"
                     ? comparison
-
                     : -comparison
             );
 
         }
     );
 
-
     // =================================================
     // HEADERS
     // =================================================
 
     const headers = [
-
         {
             label: "Date",
             column: "date"
         },
-
         {
             label: "Meal",
             column: "meal"
         },
-
         {
             label: "Employee",
             column: "employee"
         },
-
         {
             label: "Role",
             column: "role"
         },
-
         {
             label: "Cash Drop",
             column: "cashDrop"
         },
-
         {
             label: "Cash Sales",
             column: "cashSales"
         }
-
     ];
 
-
     const thead =
-        document.createElement(
-            "thead"
-        );
+        document.createElement("thead");
 
     const headerRow =
-        document.createElement(
-            "tr"
-        );
+        document.createElement("tr");
 
-
-    for (
-        const header
-        of headers
-    ) {
+    for (const header of headers) {
 
         const th =
-            document.createElement(
-                "th"
-            );
+            document.createElement("th");
 
         th.className =
             "sortable-header";
 
-
-        if (
-            sortState.column ===
-            header.column
-        ) {
+        if (sortState.column === header.column) {
 
             th.textContent =
                 `${header.label} ${
-                    sortState.direction ===
-                    "asc"
+                    sortState.direction === "asc"
                         ? "▲"
                         : "▼"
                 }`;
@@ -591,19 +475,14 @@ function createTable(
 
         }
 
-
         th.addEventListener(
             "click",
             () => {
 
-                if (
-                    sortState.column ===
-                    header.column
-                ) {
+                if (sortState.column === header.column) {
 
                     sortState.direction =
-                        sortState.direction ===
-                        "asc"
+                        sortState.direction === "asc"
                             ? "desc"
                             : "asc";
 
@@ -619,7 +498,6 @@ function createTable(
 
                 }
 
-
                 renderCashDropList(
                     mealBlocks,
                     refreshUI
@@ -628,37 +506,23 @@ function createTable(
             }
         );
 
-
-        headerRow.appendChild(
-            th
-        );
+        headerRow.appendChild(th);
 
     }
 
+    thead.appendChild(headerRow);
 
-    thead.appendChild(
-        headerRow
-    );
-
-    table.appendChild(
-        thead
-    );
-
+    table.appendChild(thead);
 
     // =================================================
     // BODY
     // =================================================
 
     const tbody =
-        document.createElement(
-            "tbody"
-        );
-
+        document.createElement("tbody");
 
     let totalCashDrop = 0;
-
     let totalCashSales = 0;
-
 
     // =================================================
     // ROWS
@@ -670,18 +534,11 @@ function createTable(
             const employee =
                 rowData.employee;
 
-
             totalCashDrop +=
-                Number(
-                    employee.cash_drop
-                ) || 0;
-
+                Number(employee.cash_drop) || 0;
 
             totalCashSales +=
-                Number(
-                    employee.cash_sales
-                ) || 0;
-
+                Number(employee.cash_sales) || 0;
 
             tbody.appendChild(
                 createRow(
@@ -694,7 +551,6 @@ function createTable(
         }
     );
 
-
     // =================================================
     // UPDATE TIP TOTALS
     // =================================================
@@ -703,78 +559,45 @@ function createTable(
         mealBlocks
     );
 
-
     // =================================================
     // TOTAL ROW
     // =================================================
 
     const totalRow =
-        document.createElement(
-            "tr"
-        );
+        document.createElement("tr");
 
     totalRow.className =
         "cash-drop-total-row";
 
-
     const totalLabelCell =
-        document.createElement(
-            "th"
-        );
+        document.createElement("th");
 
     totalLabelCell.textContent =
         "TOTAL";
 
-    totalLabelCell.colSpan =
-        4;
+    totalLabelCell.colSpan = 4;
 
-
-    totalRow.appendChild(
-        totalLabelCell
-    );
-
+    totalRow.appendChild(totalLabelCell);
 
     const totalDropCell =
-        document.createElement(
-            "th"
-        );
+        document.createElement("th");
 
     totalDropCell.textContent =
-        money(
-            totalCashDrop
-        );
+        money(totalCashDrop);
 
-
-    totalRow.appendChild(
-        totalDropCell
-    );
-
+    totalRow.appendChild(totalDropCell);
 
     const totalSalesCell =
-        document.createElement(
-            "th"
-        );
+        document.createElement("th");
 
     totalSalesCell.textContent =
-        money(
-            totalCashSales
-        );
+        money(totalCashSales);
 
+    totalRow.appendChild(totalSalesCell);
 
-    totalRow.appendChild(
-        totalSalesCell
-    );
+    tbody.appendChild(totalRow);
 
-
-    tbody.appendChild(
-        totalRow
-    );
-
-
-    table.appendChild(
-        tbody
-    );
-
+    table.appendChild(tbody);
 
     return table;
 
@@ -790,220 +613,99 @@ function updateTipTotals(
 ) {
 
     let totalCashDrop = 0;
-
     let totalCashSales = 0;
 
+    for (const block of mealBlocks) {
 
-    for (
-        const block
-        of mealBlocks
-    ) {
-
-        for (
-            const employee
-            of block.employees
-        ) {
+        for (const employee of block.employees || []) {
 
             totalCashDrop +=
-                Number(
-                    employee.cash_drop
-                ) || 0;
+                Number(employee.cash_drop) || 0;
 
             totalCashSales +=
-                Number(
-                    employee.cash_sales
-                ) || 0;
+                Number(employee.cash_sales) || 0;
 
         }
 
     }
 
-
     const totalCashTips =
-        totalCashDrop -
-        totalCashSales;
-
+        totalCashDrop - totalCashSales;
 
     const cashDropElement =
-        document.getElementById(
-            "totalCashDrop"
-        );
+        document.getElementById("totalCashDrop");
 
     if (cashDropElement) {
-
         cashDropElement.textContent =
-            money(
-                totalCashDrop
-            );
-
+            money(totalCashDrop);
     }
-
 
     const cashSalesElement =
-        document.getElementById(
-            "totalCashSales"
-        );
+        document.getElementById("totalCashSales");
 
     if (cashSalesElement) {
-
         cashSalesElement.textContent =
-            money(
-                totalCashSales
-            );
-
+            money(totalCashSales);
     }
-
 
     const cashTipsElement =
-        document.getElementById(
-            "totalCashTips"
-        );
+        document.getElementById("totalCashTips");
 
     if (cashTipsElement) {
-
         cashTipsElement.textContent =
-            money(
-                totalCashTips
-            );
-
+            money(totalCashTips);
     }
 
+    // =================================================
+    // TOTAL CREDIT CARD TIPS
+    // =================================================
 
     let totalCreditCardTips = 0;
 
+    for (const block of mealBlocks) {
 
-    for (
-        const block
-        of mealBlocks
-    ) {
+        // Online credit card tips + gratuities.
+        totalCreditCardTips +=
+            Number(block.online_total) || 0;
 
-        const blockCardTips =
-            firstNumber(
+        // Regular employee credit card tips + gratuities.
+        for (const employee of block.employees || []) {
 
-                block.credit_card_tips,
+            for (const order of employee.orders || []) {
 
-                block.credit_card_tip,
+                const payments =
+                    Array.isArray(order.payments)
+                        ? order.payments
+                        : [];
 
-                block.card_tips,
+                for (const payment of payments) {
 
-                block.card_tip,
+                    if (
+                        payment.status?.trim().toUpperCase() !== "CAPTURED" ||
+                        payment.type?.trim().toUpperCase() !== "CREDIT"
+                    ) {
+                        continue;
+                    }
 
-                block.creditCardTips,
+                    totalCreditCardTips +=
+                        (Number(payment.tip) || 0) +
+                        (Number(payment.gratuity) || 0);
 
-                block.cardTips
-
-            );
-
-
-        if (
-            blockCardTips !== null
-        ) {
-
-            totalCreditCardTips +=
-                blockCardTips;
-
-            continue;
-
-        }
-
-
-        for (
-            const employee
-            of block.employees
-        ) {
-
-            const employeeCardTips =
-                firstNumber(
-
-                    employee.credit_card_tips,
-
-                    employee.credit_card_tip,
-
-                    employee.card_tips,
-
-                    employee.card_tip,
-
-                    employee.creditCardTips,
-
-                    employee.cardTips
-
-                );
-
-
-            if (
-                employeeCardTips !== null
-            ) {
-
-                totalCreditCardTips +=
-                    employeeCardTips;
+                }
 
             }
 
         }
 
     }
-
 
     const creditCardTipsElement =
-        document.getElementById(
-            "totalCreditCardTips"
-        );
+        document.getElementById("totalCreditCardTips");
 
-
-    if (
-        creditCardTipsElement
-    ) {
-
+    if (creditCardTipsElement) {
         creditCardTipsElement.textContent =
-            money(
-                totalCreditCardTips
-            );
-
+            money(totalCreditCardTips);
     }
-
-}
-
-
-// =================================================
-// FIND FIRST NUMBER
-// =================================================
-
-function firstNumber(
-    ...values
-) {
-
-    for (
-        const value
-        of values
-    ) {
-
-        if (
-            value !== undefined &&
-            value !== null &&
-            value !== ""
-        ) {
-
-            const number =
-                Number(
-                    value
-                );
-
-
-            if (
-                Number.isFinite(
-                    number
-                )
-            ) {
-
-                return number;
-
-            }
-
-        }
-
-    }
-
-    return null;
 
 }
 
@@ -1019,22 +721,16 @@ function createRow(
 ) {
 
     const row =
-        document.createElement(
-            "tr"
-        );
+        document.createElement("tr");
 
     row.className =
         "cash-drop-table-row";
 
-
     addCell(
         row,
         "cash-drop-date",
-        formatDate(
-            block.date
-        )
+        formatDate(block.date)
     );
-
 
     addCell(
         row,
@@ -1042,13 +738,11 @@ function createRow(
         block.meal
     );
 
-
     addCell(
         row,
         "cash-drop-employee",
         employee.name
     );
-
 
     addCell(
         row,
@@ -1056,24 +750,18 @@ function createRow(
         employee.role || ""
     );
 
-
     // =================================================
     // CASH DROP
     // =================================================
 
     const dropCell =
-        document.createElement(
-            "td"
-        );
+        document.createElement("td");
 
     dropCell.className =
         "cash-drop-value-cell";
 
-
     const input =
-        document.createElement(
-            "input"
-        );
+        document.createElement("input");
 
     input.className =
         "cash-drop-input";
@@ -1087,29 +775,19 @@ function createRow(
     input.step =
         "0.01";
 
-
     input.value =
         (
             (
-                Number(
-                    employee.cash_drop
-                ) || 0
+                Number(employee.cash_drop) || 0
             ) / 100
         ).toFixed(2);
-
 
     input.dataset.row =
         index;
 
+    dropCell.appendChild(input);
 
-    dropCell.appendChild(
-        input
-    );
-
-    row.appendChild(
-        dropCell
-    );
-
+    row.appendChild(dropCell);
 
     // =================================================
     // CASH SALES
@@ -1118,17 +796,13 @@ function createRow(
     addCell(
         row,
         "cash-drop-sales",
-        money(
-            employee.cash_sales
-        )
+        money(employee.cash_sales)
     );
-
 
     updateColor(
         input,
         employee
     );
-
 
     // =================================================
     // SELECT ALL
@@ -1147,7 +821,6 @@ function createRow(
         }
     );
 
-
     input.addEventListener(
         "blur",
         () => {
@@ -1158,7 +831,6 @@ function createRow(
 
         }
     );
-
 
     // =================================================
     // LIVE INPUT
@@ -1171,12 +843,9 @@ function createRow(
             const value =
                 Math.round(
                     (
-                        Number(
-                            input.value
-                        ) || 0
+                        Number(input.value) || 0
                     ) * 100
                 );
-
 
             input.className =
                 "cash-drop-input " +
@@ -1187,7 +856,6 @@ function createRow(
 
         }
     );
-
 
     // =================================================
     // SAVE
@@ -1202,22 +870,17 @@ function createRow(
                 input
             );
 
-
             updateColor(
                 input,
                 employee
             );
 
-
             if (refreshUI) {
-
                 refreshUI();
-
             }
 
         }
     );
-
 
     // =================================================
     // ENTER NAVIGATION
@@ -1227,26 +890,18 @@ function createRow(
         "keydown",
         event => {
 
-            if (
-                event.key !==
-                "Enter"
-            ) {
-
+            if (event.key !== "Enter") {
                 return;
-
             }
-
 
             event.preventDefault();
 
             event.stopPropagation();
 
-
             saveCashDrop(
                 employee,
                 input
             );
-
 
             const inputs =
                 Array.from(
@@ -1255,42 +910,30 @@ function createRow(
                     )
                 );
 
-
             const currentIndex =
-                inputs.indexOf(
-                    input
-                );
-
+                inputs.indexOf(input);
 
             const nextIndex =
                 event.shiftKey
                     ? currentIndex - 1
                     : currentIndex + 1;
 
-
             if (
                 nextIndex < 0 ||
-                nextIndex >=
-                inputs.length
+                nextIndex >= inputs.length
             ) {
 
                 if (refreshUI) {
-
                     refreshUI();
-
                 }
 
                 return;
 
             }
 
-
             if (refreshUI) {
-
                 refreshUI();
-
             }
-
 
             requestAnimationFrame(
                 () => {
@@ -1302,19 +945,12 @@ function createRow(
                             )
                         );
 
-
                     const newInput =
-                        newInputs[
-                            nextIndex
-                        ];
-
+                        newInputs[nextIndex];
 
                     if (newInput) {
-
                         newInput.focus();
-
                         newInput.select();
-
                     }
 
                 }
@@ -1322,7 +958,6 @@ function createRow(
 
         }
     );
-
 
     return row;
 
@@ -1340,9 +975,7 @@ function addCell(
 ) {
 
     const cell =
-        document.createElement(
-            "td"
-        );
+        document.createElement("td");
 
     cell.className =
         className;
@@ -1350,9 +983,7 @@ function addCell(
     cell.textContent =
         text;
 
-    row.appendChild(
-        cell
-    );
+    row.appendChild(cell);
 
 }
 
@@ -1385,23 +1016,13 @@ function getDropClass(
     sales
 ) {
 
-    if (
-        drop < sales
-    ) {
-
+    if (drop < sales) {
         return "drop-low";
-
     }
 
-
-    if (
-        drop > sales
-    ) {
-
+    if (drop > sales) {
         return "drop-high";
-
     }
-
 
     return "drop-equal";
 
@@ -1418,25 +1039,16 @@ function saveCashDrop(
 ) {
 
     const dollars =
-        Number(
-            input.value
-        ) || 0;
-
+        Number(input.value) || 0;
 
     const cents =
-        Math.round(
-            dollars * 100
-        );
-
+        Math.round(dollars * 100);
 
     employee.cash_drop =
         cents;
 
-
     input.value =
-        (
-            cents / 100
-        ).toFixed(2);
+        (cents / 100).toFixed(2);
 
 }
 
@@ -1451,67 +1063,37 @@ function downloadCashDrops(
 
     const cashDrops = [];
 
+    for (const block of mealBlocks) {
 
-    for (
-        const block
-        of mealBlocks
-    ) {
+        for (const employee of block.employees || []) {
 
-        for (
-            const employee
-            of block.employees
-        ) {
-
-            if (
-                isBOH(
-                    employee.role
-                )
-            ) {
-
+            if (isBOH(employee.role)) {
                 continue;
-
             }
-
 
             const cashDrop =
-                Number(
-                    employee.cash_drop
-                );
-
+                Number(employee.cash_drop);
 
             if (
-                !Number.isFinite(
-                    cashDrop
-                ) ||
+                !Number.isFinite(cashDrop) ||
                 cashDrop <= 0
             ) {
-
                 continue;
-
             }
-
 
             cashDrops.push({
 
                 employee:
-                    String(
-                        employee.employee_id
-                    ),
+                    String(employee.employee_id),
 
                 cash:
-                    Math.round(
-                        cashDrop
-                    ),
+                    Math.round(cashDrop),
 
                 day:
-                    getBlockDay(
-                        block
-                    ),
+                    getBlockDay(block),
 
                 meal:
-                    String(
-                        block.meal || ""
-                    )
+                    String(block.meal || "")
 
             });
 
@@ -1519,11 +1101,9 @@ function downloadCashDrops(
 
     }
 
-
     const data = {
 
-        hotTipsCashDropsVersion:
-            1,
+        hotTipsCashDropsVersion: 1,
 
         savedAt:
             new Date().toISOString(),
@@ -1532,7 +1112,6 @@ function downloadCashDrops(
 
     };
 
-
     const json =
         JSON.stringify(
             data,
@@ -1540,72 +1119,44 @@ function downloadCashDrops(
             4
         );
 
-
     const blob =
         new Blob(
             [json],
             {
-                type:
-                    "application/json"
+                type: "application/json"
             }
         );
 
-
     const url =
-        URL.createObjectURL(
-            blob
-        );
-
+        URL.createObjectURL(blob);
 
     const link =
-        document.createElement(
-            "a"
-        );
-
+        document.createElement("a");
 
     const now =
         new Date();
 
-    const time = 
-        now.toTimeString().slice(0, 8).replace(/:/g, '_');
-
+    const time =
+        now.toTimeString().slice(0, 8).replace(/:/g, "_");
 
     const date =
-        `${String(
-            now.getMonth() + 1
-        ).padStart(2, "0")}-` +
-
-        `${String(
-            now.getDate()
-        ).padStart(2, "0")}-` +
-
+        `${String(now.getMonth() + 1).padStart(2, "0")}-` +
+        `${String(now.getDate()).padStart(2, "0")}-` +
         `${now.getFullYear()}`;
-
 
     link.href =
         url;
 
-
-    link.download = 
+    link.download =
         `HotTips Cash Drops - ${date} - ${time}.json`;
 
-
-    document.body.appendChild(
-        link
-    );
-
+    document.body.appendChild(link);
 
     link.click();
 
+    document.body.removeChild(link);
 
-    document.body.removeChild(
-        link
-    );
-
-
-    URL.revokeObjectURL(
-        url
-    );
+    URL.revokeObjectURL(url);
 
 }
 
@@ -1620,14 +1171,10 @@ function uploadCashDrops(
 ) {
 
     return new Promise(
-        (
-            resolve,
-            reject
-        ) => {
+        (resolve, reject) => {
 
             const reader =
                 new FileReader();
-
 
             reader.onload =
                 () => {
@@ -1635,137 +1182,69 @@ function uploadCashDrops(
                     try {
 
                         const data =
-                            JSON.parse(
-                                reader.result
-                            );
-
+                            JSON.parse(reader.result);
 
                         if (
                             !data ||
-                            !Array.isArray(
-                                data.cashDrops
-                            )
+                            !Array.isArray(data.cashDrops)
                         ) {
-
                             throw new Error(
                                 "Invalid HotTips cash drops file."
                             );
-
                         }
 
-
-                        for (
-                            const savedDrop
-                            of data.cashDrops
-                        ) {
+                        for (const savedDrop of data.cashDrops) {
 
                             const savedEmployee =
-                                String(
-                                    savedDrop.employee
-                                );
-
+                                String(savedDrop.employee);
 
                             const savedDay =
-                                String(
-                                    savedDrop.day
-                                );
-
+                                String(savedDrop.day);
 
                             const savedMeal =
-                                String(
-                                    savedDrop.meal
-                                );
-
+                                String(savedDrop.meal);
 
                             const savedCash =
-                                Number(
-                                    savedDrop.cash
-                                );
+                                Number(savedDrop.cash);
 
-
-                            if (
-                                !Number.isFinite(
-                                    savedCash
-                                )
-                            ) {
-
+                            if (!Number.isFinite(savedCash)) {
                                 continue;
-
                             }
 
-
-                            for (
-                                const block
-                                of mealBlocks
-                            ) {
+                            for (const block of mealBlocks) {
 
                                 const blockDay =
-                                    getBlockDay(
-                                        block
-                                    );
+                                    getBlockDay(block);
 
-
-                                if (
-                                    blockDay !==
-                                    savedDay
-                                ) {
-
+                                if (blockDay !== savedDay) {
                                     continue;
-
                                 }
 
-
                                 if (
-                                    String(
-                                        block.meal || ""
-                                    ) !==
+                                    String(block.meal || "") !==
                                     savedMeal
                                 ) {
-
                                     continue;
-
                                 }
 
-
-                                for (
-                                    const employee
-                                    of block.employees
-                                ) {
+                                for (const employee of block.employees || []) {
 
                                     const employeeId =
-                                        String(
-                                            employee.employee_id
-                                        );
+                                        String(employee.employee_id);
 
-
-                                    if (
-                                        employeeId !==
-                                        savedEmployee
-                                    ) {
-
+                                    if (employeeId !== savedEmployee) {
                                         continue;
-
                                     }
 
-
                                     const existing =
-                                        Number(
-                                            employee.cash_drop
-                                        );
-
+                                        Number(employee.cash_drop);
 
                                     if (
-                                        !Number.isFinite(
-                                            existing
-                                        ) ||
+                                        !Number.isFinite(existing) ||
                                         existing === 0
                                     ) {
-
                                         employee.cash_drop =
-                                            Math.round(
-                                                savedCash
-                                            );
-
+                                            Math.round(savedCash);
                                     }
 
                                 }
@@ -1774,36 +1253,21 @@ function uploadCashDrops(
 
                         }
 
-
-                        resolve(
-                            data
-                        );
+                        resolve(data);
 
                     }
                     catch (error) {
-
-                        reject(
-                            error
-                        );
-
+                        reject(error);
                     }
 
                 };
 
-
             reader.onerror =
                 () => {
-
-                    reject(
-                        reader.error
-                    );
-
+                    reject(reader.error);
                 };
 
-
-            reader.readAsText(
-                file
-            );
+            reader.readAsText(file);
 
         }
     );
@@ -1819,61 +1283,28 @@ function getBlockDay(
     block
 ) {
 
-    if (
-        block.day_key
-    ) {
-
-        return String(
-            block.day_key
-        ).trim();
-
+    if (block.day_key) {
+        return String(block.day_key).trim();
     }
 
-
-    if (
-        block.date
-    ) {
+    if (block.date) {
 
         const date =
-            new Date(
-                block.date
-            );
+            new Date(block.date);
 
-
-        if (
-            !Number.isNaN(
-                date.getTime()
-            )
-        ) {
+        if (!Number.isNaN(date.getTime())) {
 
             return (
-                String(
-                    date.getFullYear()
-                ) +
-
+                String(date.getFullYear()) +
                 "-" +
-
-                String(
-                    date.getMonth() + 1
-                ).padStart(
-                    2,
-                    "0"
-                ) +
-
+                String(date.getMonth() + 1).padStart(2, "0") +
                 "-" +
-
-                String(
-                    date.getDate()
-                ).padStart(
-                    2,
-                    "0"
-                )
+                String(date.getDate()).padStart(2, "0")
             );
 
         }
 
     }
-
 
     return "";
 
@@ -1889,104 +1320,42 @@ function formatDate(
 ) {
 
     if (!date) {
-
         return "";
-
     }
 
-
     const value =
-        String(
-            date
-        ).trim();
-
+        String(date).trim();
 
     const match =
         value.match(
             /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
         );
 
-
     if (match) {
 
         return (
-
-            match[1].padStart(
-                2,
-                "0"
-            )
-
-            +
-
-            "/"
-
-            +
-
-            match[2].padStart(
-                2,
-                "0"
-            )
-
-            +
-
-            "/"
-
-            +
-
+            match[1].padStart(2, "0") +
+            "/" +
+            match[2].padStart(2, "0") +
+            "/" +
             match[3]
-
         );
 
     }
-
 
     const parsed =
-        new Date(
-            date
-        );
+        new Date(date);
 
-
-    if (
-        Number.isNaN(
-            parsed.getTime()
-        )
-    ) {
-
+    if (Number.isNaN(parsed.getTime())) {
         return value;
-
     }
 
-
     return (
-
-        String(
-            parsed.getMonth() + 1
-        ).padStart(
-            2,
-            "0"
-        )
-
-        +
-
-        "/"
-
-        +
-
-        String(
-            parsed.getDate()
-        ).padStart(
-            2,
-            "0"
-        )
-
-        +
-
-        "/"
-
-        +
-
+        String(parsed.getMonth() + 1).padStart(2, "0") +
+        "/" +
+        String(parsed.getDate()).padStart(2, "0") +
+        "/" +
         parsed.getFullYear()
-
     );
 
 }
@@ -2001,8 +1370,7 @@ function money(
 ) {
 
     return `$${(
-        (Number(cents) || 0) /
-        100
+        (Number(cents) || 0) / 100
     ).toFixed(2)}`;
 
 }
