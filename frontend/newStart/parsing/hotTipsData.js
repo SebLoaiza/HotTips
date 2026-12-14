@@ -120,10 +120,13 @@ export function attachOrdersToEmployees(hotTipsData, orders) {
 
             const amount = Number(payment.amount) || 0;
             const tip = Number(payment.tip) || 0;
+            const gratuity = Number(payment.gratuity) || 0;
 
             if (type === "CREDIT") {
                 employee.card_sales += amount;
-                employee.card_tips += tip;
+
+                // Include both card tips and gratuity
+                employee.card_tips += tip + gratuity;
             }
 
             if (type === "CASH") {
@@ -195,7 +198,7 @@ export function attachOrdersToEmployees(hotTipsData, orders) {
             console.log(employee.name, {
                 orders: employee.orders.length,
                 card_sales: employee.card_sales,
-                card_tips: employee.card_tips,
+                card_tips_including_gratuity: employee.card_tips,
                 cash_sales: employee.cash_sales,
                 cash_tips: employee.cash_tips,
                 order_sales: employee.order_sales

@@ -1084,8 +1084,13 @@ if (debugButton) {
 // NEXT PAGE
 // =====================================================
 
+// =====================================================
+// NEXT PAGE
+// =====================================================
+
 if (nextButton) {
     nextButton.addEventListener("click", async () => {
+
         if (!canContinue()) {
             alert(
                 "Please upload both the Time Entry CSV and Payment Details CSV first."
@@ -1102,19 +1107,26 @@ if (nextButton) {
 
             const finalData = getHotTipsData(hotTipsData);
 
-            // Save the complete object for the next page.
+            // Save mealBlocks using the key expected by Inputs.
             await saveState(
-                "hotTipsData",
-                finalData
+                "mealBlocks",
+                finalData.mealBlocks
             );
 
-            console.log("HotTips data saved:", finalData);
+            console.log(
+                "Meal blocks saved:",
+                finalData.mealBlocks
+            );
 
+            // Navigate to Inputs.
             window.location.href = "../inputs/inputs.html";
-        }
 
-        catch (error) {
-            console.error("Could not save HotTips data:", error);
+        } catch (error) {
+
+            console.error(
+                "Could not save HotTips data:",
+                error
+            );
 
             alert(
                 "Could not save the data before continuing.\n\n" +
@@ -1125,7 +1137,6 @@ if (nextButton) {
         }
     });
 }
-
 
 // =====================================================
 // RESET

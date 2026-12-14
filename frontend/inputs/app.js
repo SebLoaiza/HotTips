@@ -466,7 +466,7 @@ async function goBack() {
 
 
     window.location.href =
-        "../start/start.html";
+        "../newStart/start.html";
 
 }
 
@@ -658,7 +658,7 @@ async function start() {
 
 
             window.location.href =
-                "../start/start.html";
+                "../newStart/start.html";
 
 
             return;

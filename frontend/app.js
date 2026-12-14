@@ -341,7 +341,7 @@ if (newProcessButton) {
                 */
 
                 window.location.href =
-                    "./start/start.html";
+                    "./newStart/start.html";
 
             }
 
