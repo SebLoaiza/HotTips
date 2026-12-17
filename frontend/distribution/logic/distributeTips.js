@@ -59,8 +59,7 @@ function distributeEmployeeTip(
     const originalCard = employee.card_tips ?? 0;
 
 
-    const cash = employee.cash_tips ?? 0;
-
+    const cash = Math.max(0, employee.cash_tips ?? 0);
 
 
     // =====================

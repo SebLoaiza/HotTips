@@ -24,10 +24,7 @@ const STORE_NAME = "state";
 // FILE INPUTS
 // =====================================================
 
-// Time Entry CSV
 const shiftInput = document.getElementById("shiftCsv");
-
-// Payment Details CSV
 const paymentInput = document.getElementById("paymentCsv");
 
 
@@ -102,7 +99,6 @@ function openDatabase() {
             }
 
             const currentVersion = db.version;
-
             db.close();
 
             const upgradeRequest = indexedDB.open(
@@ -154,7 +150,6 @@ async function saveState(key, value) {
         );
 
         const store = transaction.objectStore(STORE_NAME);
-
         store.put(value, key);
 
         transaction.oncomplete = () => {
@@ -229,7 +224,6 @@ async function clearApplicationState() {
         );
 
         const store = transaction.objectStore(STORE_NAME);
-
         store.clear();
 
         transaction.oncomplete = () => {
@@ -374,12 +368,6 @@ function attachParsedOrders() {
 
 // =====================================================
 // FINAL OBJECT PAYMENT COLLECTION
-//
-// Reads:
-// 1. block.employees[].orders[]
-// 2. block.orders[]
-//
-// Payment IDs are collected only once.
 // =====================================================
 
 function getFinalObjectPaymentRecords(finalData) {
@@ -423,7 +411,6 @@ function getFinalObjectPaymentRecords(finalData) {
     }
 
     mealBlocks.forEach(block => {
-        // Employee orders
         (block.employees || []).forEach(employee => {
             const employeeName =
                 employee.employee_name ||
@@ -442,7 +429,6 @@ function getFinalObjectPaymentRecords(finalData) {
             });
         });
 
-        // Online / meal-block orders
         (block.orders || []).forEach(order => {
             collectOrderPayments(
                 order,
@@ -466,7 +452,6 @@ function calculateObjectTotals(paymentRecords) {
         cashSales: 0,
         cardTips: 0,
         cardGratuity: 0,
-        otherPayments: 0,
         employeeCardTips: 0,
         onlineCardTips: 0,
         attachedPaymentTips: 0
@@ -495,10 +480,6 @@ function calculateObjectTotals(paymentRecords) {
             } else {
                 totals.employeeCardTips += tip;
             }
-        }
-
-        if (isOther(payment)) {
-            totals.otherPayments += amount;
         }
     });
 
@@ -536,7 +517,6 @@ function updateFinancialTotals() {
             formatCurrency(totals.cashSales);
     }
 
-    // Render both reporting tables.
     renderTables(finalData);
 
     console.log("========== DISPLAYED FINANCIAL TOTALS ==========");
@@ -548,7 +528,6 @@ function updateFinancialTotals() {
         cardGratuity: totals.cardGratuity,
         cardTipsAndGratuity: totalCardTipsAndGratuity,
         cashSales: totals.cashSales,
-        otherPayments: totals.otherPayments,
         paymentRecords: paymentRecords.length
     });
 }
@@ -727,8 +706,7 @@ function verifyPaymentData() {
     const csvTotals = {
         cashSales: 0,
         cardTips: 0,
-        cardGratuity: 0,
-        otherPayments: 0
+        cardGratuity: 0
     };
 
     sourcePayments.forEach(payment => {
@@ -741,10 +719,6 @@ function verifyPaymentData() {
         if (isCredit(payment)) {
             csvTotals.cardTips += payment.tip;
             csvTotals.cardGratuity += payment.gratuity;
-        }
-
-        if (isOther(payment)) {
-            csvTotals.otherPayments += payment.amount;
         }
     });
 
@@ -781,11 +755,6 @@ function verifyPaymentData() {
             name: "Card Gratuity",
             csv: csvTotals.cardGratuity,
             object: objectTotals.cardGratuity
-        },
-        {
-            name: "Other Payments",
-            csv: csvTotals.otherPayments,
-            object: objectTotals.otherPayments
         }
     ];
 
@@ -834,7 +803,6 @@ function verifyPaymentData() {
             <div>Cash Sales: ${formatCurrency(csvTotals.cashSales)}</div>
             <div>Card Tips: ${formatCurrency(csvTotals.cardTips)}</div>
             <div>Card Gratuity: ${formatCurrency(csvTotals.cardGratuity)}</div>
-            <div>Other Payments: ${formatCurrency(csvTotals.otherPayments)}</div>
 
             <br>
 
@@ -842,7 +810,6 @@ function verifyPaymentData() {
             <div>Cash Sales: ${formatCurrency(objectTotals.cashSales)}</div>
             <div>Card Tips: ${formatCurrency(objectTotals.cardTips)}</div>
             <div>Card Gratuity: ${formatCurrency(objectTotals.cardGratuity)}</div>
-            <div>Other Payments: ${formatCurrency(objectTotals.otherPayments)}</div>
         `;
     }
 
@@ -1084,10 +1051,6 @@ if (debugButton) {
 // NEXT PAGE
 // =====================================================
 
-// =====================================================
-// NEXT PAGE
-// =====================================================
-
 if (nextButton) {
     nextButton.addEventListener("click", async () => {
 
@@ -1107,7 +1070,6 @@ if (nextButton) {
 
             const finalData = getHotTipsData(hotTipsData);
 
-            // Save mealBlocks using the key expected by Inputs.
             await saveState(
                 "mealBlocks",
                 finalData.mealBlocks
@@ -1118,7 +1080,6 @@ if (nextButton) {
                 finalData.mealBlocks
             );
 
-            // Navigate to Inputs.
             window.location.href = "../inputs/inputs.html";
 
         } catch (error) {
@@ -1137,6 +1098,7 @@ if (nextButton) {
         }
     });
 }
+
 
 // =====================================================
 // RESET
@@ -1163,7 +1125,6 @@ if (resetButton) {
             shiftLoaded = false;
             paymentLoaded = false;
 
-            // Reset the HotTips data object.
             hotTipsData.mealBlocks = [];
 
             if (shiftInput) {
@@ -1216,7 +1177,8 @@ async function start() {
     console.log("Starting HotTips Newstart...");
 
     try {
-        await openDatabase();
+        const db = await openDatabase();
+        db.close();
 
         updateCardStatus();
         updateContinueButton();
