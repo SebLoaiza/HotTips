@@ -405,7 +405,11 @@ function getFinalObjectPaymentRecords(finalData) {
                 date: block.date,
                 order_id: order.order_id,
                 order_source: order.source || "Unknown",
-                order_location: location
+                order_location: location,
+                order_timestamp: order.order_timestamp || "",
+                order_time_min: order.order_time_min ?? null,
+                order_day: order.order_day || "",
+                server: order.server || ""
             });
         });
     }
@@ -563,6 +567,11 @@ function verifyPaymentData() {
         .map(row => ({
             payment_id: row["Payment Id"]?.trim() || "",
             order_id: row["Order Id"]?.trim() || "",
+            order_number: row["Order #"]?.trim() || "",
+            server: row["Server"]?.trim() || "",
+            order_date: row["Order Date"]?.trim() || "",
+            payment_date: row["Date"]?.trim() || "",
+            source: row["Source"]?.trim() || "",
             type: row["Type"]?.trim() || "",
             status: row["Status"]?.trim() || "",
             amount: toCents(row["Amount"]),
@@ -580,6 +589,14 @@ function verifyPaymentData() {
 
     const finalCardPayments = finalPayments.filter(payment =>
         isCaptured(payment) && isCredit(payment)
+    );
+
+    const sourceCashPayments = sourcePayments.filter(payment =>
+        isCaptured(payment) && isCash(payment)
+    );
+
+    const finalCashPayments = finalPayments.filter(payment =>
+        isCaptured(payment) && isCash(payment)
     );
 
     // Group by payment ID
@@ -601,6 +618,9 @@ function verifyPaymentData() {
 
     const sourceById = groupByPaymentId(sourceCardPayments);
     const finalById = groupByPaymentId(finalCardPayments);
+
+    const sourceCashById = groupByPaymentId(sourceCashPayments);
+    const finalCashById = groupByPaymentId(finalCashPayments);
 
     // Compare card payments
     const paymentDifferences = [];
@@ -685,7 +705,7 @@ function verifyPaymentData() {
         });
     });
 
-    // Extra object payments
+    // Extra object card payments
     const extraObjectPayments = [];
 
     finalById.forEach((records, paymentId) => {
@@ -700,6 +720,76 @@ function verifyPaymentData() {
                 });
             });
         }
+    });
+
+
+    // =================================================
+    // CASH PAYMENT INVESTIGATION
+    // =================================================
+
+    const missingCashPayments = [];
+    const cashPaymentAmountDifferences = [];
+    const extraObjectCashPayments = [];
+
+    sourceCashById.forEach((sourceRecords, paymentId) => {
+        const finalRecords = finalCashById.get(paymentId) || [];
+
+        sourceRecords.forEach((sourcePayment, index) => {
+            const finalPayment = finalRecords[index];
+
+            if (!finalPayment) {
+                missingCashPayments.push({
+                    payment_id: paymentId,
+                    order_id: sourcePayment.order_id,
+                    order_number: sourcePayment.order_number,
+                    server: sourcePayment.server,
+                    order_date: sourcePayment.order_date,
+                    payment_date: sourcePayment.payment_date,
+                    source: sourcePayment.source,
+                    csv_amount: sourcePayment.amount,
+                    object_amount: 0,
+                    difference: -sourcePayment.amount,
+                    issue: "Captured cash payment missing from final HotTips object"
+                });
+
+                return;
+            }
+
+            if (finalPayment.amount !== sourcePayment.amount) {
+                cashPaymentAmountDifferences.push({
+                    payment_id: paymentId,
+                    order_id: sourcePayment.order_id,
+                    order_number: sourcePayment.order_number,
+                    server: sourcePayment.server,
+                    order_date: sourcePayment.order_date,
+                    employee: finalPayment.employee_name,
+                    meal: finalPayment.meal,
+                    order_location: finalPayment.order_location,
+                    csv_amount: sourcePayment.amount,
+                    object_amount: finalPayment.amount,
+                    difference: finalPayment.amount - sourcePayment.amount,
+                    issue: "Cash payment amount mismatch"
+                });
+            }
+        });
+    });
+
+    finalCashById.forEach((records, paymentId) => {
+        const sourceRecords = sourceCashById.get(paymentId) || [];
+
+        records.forEach((payment, index) => {
+            if (!sourceRecords[index]) {
+                extraObjectCashPayments.push({
+                    payment_id: paymentId,
+                    order_id: payment.order_id,
+                    employee: payment.employee_name,
+                    meal: payment.meal,
+                    order_location: payment.order_location,
+                    object_amount: payment.amount,
+                    issue: "Cash payment found in HotTips but not in source CSV"
+                });
+            }
+        });
     });
 
     // CSV financial totals
@@ -781,6 +871,14 @@ function verifyPaymentData() {
             finalObject: finalCardPayments.length
         },
 
+        cashPaymentDiagnostics: {
+            csvCashPaymentCount: sourceCashPayments.length,
+            finalObjectCashPaymentCount: finalCashPayments.length,
+            missingCashPayments,
+            cashPaymentAmountDifferences,
+            extraObjectCashPayments
+        },
+
         cardPaymentDifferences: paymentDifferences,
         extraObjectPayments
     };
@@ -832,6 +930,66 @@ function verifyPaymentData() {
                 `;
             }).join("")}
 
+            <h3>Cash Payment Investigation</h3>
+
+            <div class="verification-check">
+                Captured cash payments in CSV: ${sourceCashPayments.length}
+            </div>
+
+            <div class="verification-check">
+                Captured cash payments in HotTips: ${finalCashPayments.length}
+            </div>
+
+            <div class="verification-check ${missingCashPayments.length === 0 ? "pass" : "fail"}">
+                Missing cash payments: ${missingCashPayments.length}
+            </div>
+
+            <div class="verification-check ${cashPaymentAmountDifferences.length === 0 ? "pass" : "fail"}">
+                Cash payment amount mismatches: ${cashPaymentAmountDifferences.length}
+            </div>
+
+            <div class="verification-check ${extraObjectCashPayments.length === 0 ? "pass" : "fail"}">
+                Extra cash payments in HotTips: ${extraObjectCashPayments.length}
+            </div>
+
+            <h4>Missing Cash Payments</h4>
+
+            ${missingCashPayments.length === 0
+                ? `<div class="verification-check pass">No missing cash payments found.</div>`
+                : missingCashPayments.map(payment => `
+                    <div class="verification-check fail">
+                        <strong>${payment.server || "Unknown Server"}</strong>
+                        <div>Amount: ${formatCurrency(payment.csv_amount)}</div>
+                        <div>Payment ID: ${payment.payment_id}</div>
+                        <div>Order ID: ${payment.order_id}</div>
+                        <div>Order #: ${payment.order_number || "N/A"}</div>
+                        <div>Order Date: ${payment.order_date || "N/A"}</div>
+                        <div>Payment Date: ${payment.payment_date || "N/A"}</div>
+                        <div>Source: ${payment.source || "N/A"}</div>
+                        <div>Issue: ${payment.issue}</div>
+                    </div>
+                `).join("")
+            }
+
+            <h4>Cash Amount Mismatches</h4>
+
+            ${cashPaymentAmountDifferences.length === 0
+                ? `<div class="verification-check pass">No cash amount mismatches found.</div>`
+                : cashPaymentAmountDifferences.map(payment => `
+                    <div class="verification-check fail">
+                        <strong>${payment.server || "Unknown Server"}</strong>
+                        <div>Payment ID: ${payment.payment_id}</div>
+                        <div>Order ID: ${payment.order_id}</div>
+                        <div>CSV Amount: ${formatCurrency(payment.csv_amount)}</div>
+                        <div>HotTips Amount: ${formatCurrency(payment.object_amount)}</div>
+                        <div>Difference: ${formatCurrency(payment.difference)}</div>
+                        <div>Employee: ${payment.employee || "Unknown"}</div>
+                        <div>Meal: ${payment.meal || "Unknown"}</div>
+                        <div>Location: ${payment.order_location || "Unknown"}</div>
+                    </div>
+                `).join("")
+            }
+
             <h3>Card Tip Investigation</h3>
 
             <div class="verification-check">
@@ -881,7 +1039,8 @@ function verifyPaymentData() {
         verificationDetails.textContent = JSON.stringify({
             cardTipDiagnostics: report.cardTipDiagnostics,
             cardPaymentDifferences: paymentDifferences,
-            extraObjectPayments
+            extraObjectPayments,
+            cashPaymentDiagnostics: report.cashPaymentDiagnostics
         }, null, 2);
     }
 
@@ -890,12 +1049,22 @@ function verifyPaymentData() {
         verificationTotals.textContent = JSON.stringify({
             csvTotals,
             objectTotals,
-            cardTipDiagnostics: report.cardTipDiagnostics
+            cardTipDiagnostics: report.cardTipDiagnostics,
+            cashPaymentDiagnostics: report.cashPaymentDiagnostics
         }, null, 2);
     }
 
-    console.log("========== CARD TIP INVESTIGATION ==========");
+    console.log("========== PAYMENT INVESTIGATION ==========");
     console.log(report);
+
+    console.log("========== MISSING CASH PAYMENTS ==========");
+    console.table(missingCashPayments);
+
+    console.log("========== CASH PAYMENT AMOUNT MISMATCHES ==========");
+    console.table(cashPaymentAmountDifferences);
+
+    console.log("========== EXTRA OBJECT CASH PAYMENTS ==========");
+    console.table(extraObjectCashPayments);
 
     console.table(paymentDifferences);
 
