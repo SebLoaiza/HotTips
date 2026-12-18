@@ -44,11 +44,335 @@ const resetButton = document.getElementById("resetProcess");
 const shiftCard = document.getElementById("shiftCard");
 const paymentCard = document.getElementById("paymentCard");
 
-const verificationStatus = document.getElementById("verificationStatus");
-const verificationSummary = document.getElementById("verificationSummary");
-const verificationChecks = document.getElementById("verificationChecks");
-const verificationDetails = document.getElementById("verificationDetails");
-const verificationTotals = document.getElementById("verificationTotals");
+const verificationContainer =
+    document.getElementById("paymentVerification");
+
+const verificationStatus =
+    document.getElementById("verificationStatus");
+
+const verificationSummary =
+    document.getElementById("verificationSummary");
+
+const verificationChecks =
+    document.getElementById("verificationChecks");
+
+const verificationDetails =
+    document.getElementById("verificationDetails");
+
+const verificationTotals =
+    document.getElementById("verificationTotals");
+
+
+// =====================================================
+// PAYMENT VERIFICATION DROPDOWN
+// =====================================================
+
+let verificationDropdownStatus = null;
+
+function setupVerificationDropdown() {
+    if (!verificationContainer) {
+        return;
+    }
+
+    // Prevent creating the dropdown more than once.
+    if (verificationContainer.querySelector(".verification-dropdown")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        #paymentVerification {
+            margin-top: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+
+        .verification-dropdown {
+            width: 100%;
+            overflow: hidden;
+            background: rgba(19, 29, 51, 0.9);
+            border: 1px solid #263754;
+            border-radius: 10px;
+        }
+
+        .verification-dropdown-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            width: 100%;
+            padding: 17px 20px;
+            cursor: pointer;
+            list-style: none;
+            color: #f4f7ff;
+            background: transparent;
+            transition: background 0.2s ease;
+        }
+
+        .verification-dropdown-header::-webkit-details-marker {
+            display: none;
+        }
+
+        .verification-dropdown-header:hover {
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .verification-dropdown-title {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+        }
+
+        .verification-dropdown-title strong {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .verification-dropdown-title span {
+            color: #98a8c4;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .verification-dropdown-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .verification-dropdown-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: rgba(152, 168, 196, 0.12);
+            color: #98a8c4;
+        }
+
+        .verification-dropdown-badge.pass {
+            color: #55d69e;
+            background: rgba(85, 214, 158, 0.12);
+        }
+
+        .verification-dropdown-badge.fail {
+            color: #ff6b81;
+            background: rgba(255, 107, 129, 0.12);
+        }
+
+        .verification-dropdown-chevron {
+            color: #98a8c4;
+            font-size: 18px;
+            transition: transform 0.2s ease;
+        }
+
+        .verification-dropdown[open] .verification-dropdown-chevron {
+            transform: rotate(180deg);
+        }
+
+        .verification-dropdown-content {
+            padding: 20px;
+            border-top: 1px solid #263754;
+        }
+
+        .verification-dropdown-content h3 {
+            margin: 24px 0 12px;
+            color: #f4f7ff;
+            font-size: 16px;
+        }
+
+        .verification-dropdown-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .verification-dropdown-content h4 {
+            margin: 20px 0 10px;
+            color: #98a8c4;
+            font-size: 13px;
+        }
+
+        .verification-dropdown-content #verificationSummary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            padding: 16px;
+            background: #101a2e;
+            border: 1px solid #263754;
+            border-radius: 8px;
+            color: #98a8c4;
+            font-size: 13px;
+        }
+
+        .verification-dropdown-content #verificationSummary strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #f4f7ff;
+        }
+
+        .verification-dropdown-content #verificationSummary br {
+            display: none;
+        }
+
+        .verification-dropdown-content #verificationChecks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .verification-dropdown-content #verificationChecks h3 {
+            grid-column: 1 / -1;
+        }
+
+        .verification-dropdown-content .verification-check {
+            min-width: 0;
+            padding: 13px 15px;
+            background: #101a2e;
+            border: 1px solid #263754;
+            border-radius: 7px;
+            color: #98a8c4;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .verification-dropdown-content .verification-check strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #f4f7ff;
+            font-size: 13px;
+        }
+
+        .verification-dropdown-content .verification-check.pass {
+            border-left: 3px solid #55d69e;
+        }
+
+        .verification-dropdown-content .verification-check.fail {
+            border-left: 3px solid #ff6b81;
+        }
+
+        .verification-dropdown-content #verificationStatus {
+            margin: 0 0 14px;
+            font-size: 13px;
+        }
+
+        .verification-dropdown-content details {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #263754;
+        }
+
+        .verification-dropdown-content details summary {
+            cursor: pointer;
+            color: #8be7ff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .verification-dropdown-content pre {
+            max-height: 350px;
+            overflow: auto;
+            padding: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #0b1220;
+            border: 1px solid #263754;
+            border-radius: 7px;
+            color: #98a8c4;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 650px) {
+            .verification-dropdown-header {
+                padding: 14px;
+            }
+
+            .verification-dropdown-content {
+                padding: 14px;
+            }
+
+            .verification-dropdown-content #verificationSummary {
+                grid-template-columns: 1fr;
+            }
+
+            .verification-dropdown-content #verificationChecks {
+                grid-template-columns: 1fr;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // Preserve all existing verification elements and their references.
+    const content = document.createElement("div");
+    content.className = "verification-dropdown-content";
+
+    while (verificationContainer.firstChild) {
+        content.appendChild(verificationContainer.firstChild);
+    }
+
+    const dropdown = document.createElement("details");
+    dropdown.className = "verification-dropdown";
+
+    const header = document.createElement("summary");
+    header.className = "verification-dropdown-header";
+
+    const title = document.createElement("div");
+    title.className = "verification-dropdown-title";
+
+    const titleText = document.createElement("strong");
+    titleText.textContent = "Payment Verification";
+
+    const subtitle = document.createElement("span");
+    subtitle.textContent = "Review imported payment totals and records";
+
+    title.append(titleText, subtitle);
+
+    const right = document.createElement("div");
+    right.className = "verification-dropdown-right";
+
+    verificationDropdownStatus = document.createElement("span");
+    verificationDropdownStatus.className =
+        "verification-dropdown-badge";
+    verificationDropdownStatus.textContent = "WAITING";
+
+    const chevron = document.createElement("span");
+    chevron.className = "verification-dropdown-chevron";
+    chevron.textContent = "⌄";
+
+    right.append(verificationDropdownStatus, chevron);
+    header.append(title, right);
+
+    dropdown.append(header, content);
+
+    verificationContainer.replaceChildren(dropdown);
+
+    // Start collapsed.
+    dropdown.open = false;
+}
+
+
+// =====================================================
+// UPDATE DROPDOWN STATUS
+// =====================================================
+
+function updateVerificationDropdownStatus(status, className) {
+    if (!verificationDropdownStatus) {
+        return;
+    }
+
+    verificationDropdownStatus.textContent = status;
+    verificationDropdownStatus.className =
+        `verification-dropdown-badge ${className || ""}`;
+}
 
 
 // =====================================================
@@ -551,6 +875,8 @@ function verifyPaymentData() {
                 "verification-pending";
         }
 
+        updateVerificationDropdownStatus("WAITING", "");
+
         if (verificationSummary) verificationSummary.innerHTML = "";
         if (verificationChecks) verificationChecks.innerHTML = "";
         if (verificationDetails) verificationDetails.textContent = "";
@@ -894,20 +1220,27 @@ function verifyPaymentData() {
             : "verification-fail";
     }
 
+    updateVerificationDropdownStatus(
+        allMatch ? "PASS" : "FAIL",
+        allMatch ? "pass" : "fail"
+    );
+
     // Summary
     if (verificationSummary) {
         verificationSummary.innerHTML = `
-            <strong>Source CSV</strong>
-            <div>Cash Sales: ${formatCurrency(csvTotals.cashSales)}</div>
-            <div>Card Tips: ${formatCurrency(csvTotals.cardTips)}</div>
-            <div>Card Gratuity: ${formatCurrency(csvTotals.cardGratuity)}</div>
+            <div>
+                <strong>Source CSV</strong>
+                <div>Cash Sales: ${formatCurrency(csvTotals.cashSales)}</div>
+                <div>Card Tips: ${formatCurrency(csvTotals.cardTips)}</div>
+                <div>Card Gratuity: ${formatCurrency(csvTotals.cardGratuity)}</div>
+            </div>
 
-            <br>
-
-            <strong>Final HotTips Object</strong>
-            <div>Cash Sales: ${formatCurrency(objectTotals.cashSales)}</div>
-            <div>Card Tips: ${formatCurrency(objectTotals.cardTips)}</div>
-            <div>Card Gratuity: ${formatCurrency(objectTotals.cardGratuity)}</div>
+            <div>
+                <strong>Final HotTips Object</strong>
+                <div>Cash Sales: ${formatCurrency(objectTotals.cashSales)}</div>
+                <div>Card Tips: ${formatCurrency(objectTotals.cardTips)}</div>
+                <div>Card Gratuity: ${formatCurrency(objectTotals.cardGratuity)}</div>
+            </div>
         `;
     }
 
@@ -1316,6 +1649,8 @@ if (resetButton) {
                     "verification-pending";
             }
 
+            updateVerificationDropdownStatus("WAITING", "");
+
             if (verificationSummary) verificationSummary.innerHTML = "";
             if (verificationChecks) verificationChecks.innerHTML = "";
             if (verificationDetails) verificationDetails.textContent = "";
@@ -1325,6 +1660,14 @@ if (resetButton) {
             if (overallCashSales) overallCashSales.textContent = "";
 
             refreshUI();
+
+            // Keep the dropdown collapsed after reset.
+            const dropdown =
+                verificationContainer?.querySelector(".verification-dropdown");
+
+            if (dropdown) {
+                dropdown.open = false;
+            }
 
             console.log("HotTips process reset.");
         }
@@ -1346,6 +1689,8 @@ async function start() {
     console.log("Starting HotTips Newstart...");
 
     try {
+        setupVerificationDropdown();
+
         const db = await openDatabase();
         db.close();
 
